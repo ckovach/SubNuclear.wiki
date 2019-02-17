@@ -1,0 +1,193 @@
+[[File:Screenshot-Pt. 180 CT.png|800px]]
+
+SubNuclear is a matlab toolbox designed for two uses. The first is to implement a semi-automated protocol for superimposing atlas-derived substructures on subcortical structures visible in MR's.  The second is to provide a simple and adaptable set of matlab tools for exploring medical images and localizing electrode positions based on imaging artifacts.  To those ends, the toolbox allows one to view multiple planes of image volumes and superimpose the outlines of 3D mesh objects, to select points within the volume, to edit meshes, to apply thin plate spline (TPS) warping in 3 dimensions using manually selected control points and to compare the same views across multiple images.  
+
+=Overview of anatomical coregisteration=
+
+
+The coregistration protocol takes 3  inputs:  structural MRs for individual subjects, which include a (1) preoperative image and a (2) postoperative (i.e. post-implantation) image, with the latter containing electrode-related magnetic susceptibility artifacts (3) Atlas-derived structures represented as 3-dimensional meshes. The toolbox includes scripts that initiate FLS's automated image processing pipeline, implemented in fsl_anat (Patenaude 2011), and import the result. 
+
+=Viewing volumes=
+
+SubNuclear uses Matlab’s object oriented programming capabilities, implementing a number of custom classes.  The most important of these is the volumeview class.  To open a volume one must instantiate a member of the class with the command.
+
+ >> vol = volumeview([nifti file ending in .nii or .nii.gz])
+
+If no argument is given, you’ll be prompted to select a file. The main GUI window will appear with axial, coronal and sagittal views of the selected volumes.
+
+[[File:image002.png]]
+
+Figure 1.  Volumeview GUI
+
+The views can be manipulated using the standard options in the matlab figure menu bar, which allow zooming and panning. The plane of the view can be changed with the scroll-bar to the right of the corresponding axis, by clicking on a point in either of the other two axes, or by entering coordinates in the coordinate boxes. The green crosshairs show the intersection of the other axes and can be turned on or off with the radio button labeled “+”.
+
+To adjust the brightness and contrast, change the intensity_range property of the object. For example,
+
+ >>vol.intensity_range  = [0 255];
+
+adjusts the color scale so that 0 or less is black and 255 or greater is white.
+
+==Using the GUI==
+
+An overview of the graphical user interface is shown in Figure 1. It should be self-explanatory for the most part. Objects related to an image include points, meshes and transforms, which are selected using the list boxes on the right. For any selected object annotations can be viewed and edited within the annotation window on the left. The visibility of mesh and point objects in the axis window is toggled using the “Toggle hide” option in the context menu called up by right-clicking in the respective listbox.
+
+===Points===
+
+Coordinates of the currently selected point (center of cross-hairs) are displayed in both voxel units and in units under the selected transform in the transform list box.  The current point is added to the list of points with the “Add” button.   
+
+===Meshes===
+
+Mesh objects can be loaded from vtk files using both the “Load” and “Add” options in the listbox menu. They can be loaded from the matlab workspace using the addmesh method (see below) at the command line. Mesh objects can be edited by enabling the “Adjust Mesh” radio button.
+
+===Slice===
+
+The “Slice” option in the mesh and point context menus creates a new axis window with a view plane of arbitrary orientation. The orientation of the plane is determined from the first two dimensions of a singular value decomposition applied to selected points or meshes. To create a view-plane of arbitrary orientation add at least 3 points within the desired plane to the list of points, select the points and choose “Slice”. The new view will open in a separate figure.
+
+===Crosshairs===
+
+Crosshairs showing the current point can be turned on or off with the “+” radio button. The location and width of each line shows the line of intersection of all other current planes of view.
+
+==What to do when it stops working==
+
+If the GUI starts to misbehave, you start get a constant stream of error messages in the command window, or one or more axis windows stop responding to button presses, there are two things to try before giving up. First, at the command line type 
+
+ >> vol.resetaxis
+
+replacing vol with the variable for the volumeview object. This should reset axis windows to their initial state. If that doesn't work, then reinstantiate the object with 
+
+ >> vol = vol.reload
+
+One of these should fix most problems.
+
+==Working with volumeview objects==
+
+===Passing by reference===
+
+Volumeview objects are handle class objects, which are passed by reference, meaning that if you let
+
+ >> vol2 = vol
+ >> vol3 = vol2
+
+vol, vol2 and vol3 now all refer to the same object, so that any change to vol2 will also be reflected in vol3 and vol. If you want to make a copy of an object so that any change of one a leaves the others unaffected, then you must create a new instance of the class by passing it as an argument to the volumeview constructor.
+
+ >> vol2 = volumeview(vol)
+
+===Loading and saving===
+
+Volumeview classes can be saved to and loaded from matlab files, however to get the GUI going you need to reinitialize the object after loading by passing it as an argument to volumeview:
+
+ >> load saved_data  vol
+ >> vol = volumeview(vol)
+
+=== Methods===
+
+The following functions associated with the volumeview class can be used at the matlab command line
+
+ vol.addmesh() :  Add a mesh to the current volume
+ vol.addpoint() :  Add a point to the current volume
+ vol.addtransform() :  add a transform
+ vol.resetaxis()  : reset axes to their original state. Try this if the GUI becomes unresponsive.
+ vol.plotupdate():  update the plot.
+ vol = vol.reload(): reinstantiate the object.
+
+===Properties===
+
+The following data can be accessed through the volumeview object
+
+ vol.volumes   :    Medical image class
+ vol.volumes.Data:   3-d array containing the image data
+ vol.points  :   array of point objects
+ vol.meshes : array of mesh objects
+ vol.transforms:  array of transform objects
+ vol.intensity_range:  Range used in plotting the volumes.
+ vol.sisters :  Array of sister volumeview objects. 
+To make two volumeview objects sisters,  use  the command
+   >> vol1.sisters = vol2
+
+Sister objects can be linked so that their axis views remain the same. This is especially useful for comparing two volumes.
+
+ vol.current.(object type):  An array of the most recently selected objects of type object type, which can be ‘mesh’, ‘point’, ‘transform’, etc.
+ vol.current_object: An array of the most recently selected object(s).
+
+=Subcortical parcellation=
+
+
+For a gross anatomical parcellation of subjects’ preoperative images, SubNuclear calls FSL's module, FIRST, which generates among other things a set of meshes representing the boundaries of major subcortical structures. These are then coregistered with atlas-derived meshes, which contain finer-scale structures.  The full sequence of events is implemented in the matlab script, do_registration.  Each section of the script should be run in sequence, not all at once, i.e. don't run the command do_registration, but evaluate each section delimited by ' %%' in turn.
+
+do_registration first requests the subject ID . All data for a given subject will be placed in the folder [subject_id]fsl.anat.
+
+==FSL==
+
+
+Subcortical parcellation uses the image processing sequence implemented in the script fsl_anat. The FSL module, FIRST, provides a gross parcellation of all the major subcortical structures including amygdala. Because the accuracy of current automated methods is in general much less than that achieved by hand, these parcellations should be checked and if necessary manually corrected.  The fsl scripts are self-contained and are generated and run with the matlab command:
+
+ >> run_fsl_script
+
+You will be prompted to give the preop and postop MR images, which for members of our lab can usually be found on the  HBRL data server  in the .../Images/Image_processing subfolder of a given subject's data folder. Running the complete script takes about an hour on our computational server. While this is running you can begin to choose control points for the warping between preop. and postop. brains (next section).  
+
+The result of the script will be:
+
+1.     The original preop. MR in standard orientation ( [sid]fsl.anat/T1.nii.gz)
+
+2.     Additional volumes with the original image linearly and non-linearly  coregistered with the MNI152 standard brain, as well as transforms and displacement fields.
+
+3.     Volumes with labels for parcellated structures.
+
+4.     Meshes for each extracted structure, contained in .vtk files.   
+
+ 
+
+==Loading Meshes==
+FSL creates surface meshes representing the boundaries of parcellated structures saved as vtk files. These meshes can be loaded into the space of the current volume by right clicking on the mesh list and selecting “Add” or by invoking vol.addmesh at the command line. This will allow you to select a .vtk file, which contains the mesh data in a standard format.  Matlab TriRep objects can also be imported using vol.addmesh(TR), where TR is a TriRep object. After the FSL parcellation is complete, the next step in do_registration loads the left and right amygdala and hippocampus  meshes.
+
+
+===Editing Meshes===
+
+To manually edit the amygdala meshes, first create a copy of the mesh you want to edit (right click and select “Copy”) then make sure the “Adjust mesh” radio button is enabled. Select the mesh in the mesh list window. Meshes can be edited in three ways:
+
+1.     Translation within the plane of a view. To do this click on the mesh in one of the axes and drag it.
+
+2.     Expanding the mesh near the current point. Clicking on “Expand” expands the mesh in the direction normal to the vertex by an amount that depends on the distance to the current point and angle the between the difference vector and the vertex normal.
+
+3.     “Contract” has the same effect as “Expand” only in the opposite direction.
+
+[[File:image004.png]]
+
+Figure 2.  Viewing and editing meshes
+
+==Atlas Coregistration for Amygdala==
+
+After you're satisfied with the amygdala parcellation, atlas-derived meshes for amygdalae are loaded from the file,  mai_template_mni_aligned.mat, and subnuclei are loaded from maiwarp2mni.mat. The variables, newmeshR and newmeshL contain meshes for right and left amygdalae, respectively, as TriRep objects  (see matlab help for details on the TriRep class). The vertices in newmeshL and newmeshR are matched to those in the FSL template mesh for the amygdala (Fig. 3). TPS warping to the subject’s voxel space is accomplished using vertices in the manually corrected FSL mesh as matching control points. The resulting warping function is then applied to the vertices of meshes for each subnucleus in order to transform the subnuclei into the subject's image space. Adjusted meshes can then be imported into volumeview using  the “addmesh” method.
+
+[[File:image005.gif|300px]]
+
+Figure 3. Alignment of atlas-derived and FSL template amygdalae. Alas-derived (solid) and template meshes (wire) after principle-axis alignment. Axes of the former were first rotated then scaled to match the latter.
+
+[[File:image007.gif|600px]]
+
+Figure 4. TPS warping to template. Positioning of left amygdala subnuclei (solid) after linear alignment (left panel) and after warping into template space (right panel), using the vertices of the aligned outer amygdala mesh surfaces as control points. Color scale indicates structure label. Abbreviations follow Mai et al. 2008.
+
+=Electrode localization and preop to postop warping= 
+
+The previous steps brought meshes for the atlas-derived structures into the space of the preoperative image. In order to localize the electrodes, we identify the center of susceptibility artifacts in the postop. image. To relate the corresponding coordinates to anatomy, they have to be transformed into the preop. space.  In general, the postop. brain is significantly distorted relative to preop. due to displacement, swelling and imaging artifacts, so that automated coregistration is not applicable. TPS warping with manually selected control points is used to create a suitable non-linear transformation. Control points can be based on fixed landmarks, such as AC and PC, but can also depend on any landmarks clearly visible in both images.
+
+Selecting control points is a matter of adding points to the list of point objects visible in the volumeview windows for the pre-op and post-op images, making sure that they match as closely as possible in all planes. This may require some trial and error. It is also important that the ordering of the control points be kept the same between images. Points can be chosen within a given region of interest, such as temporal pole, or across the whole brain, as long as a sufficient number of points surround the structures you are trying to match.  For the amygdala, I take at least the 6 points near the dorsal, ventral, mesial, lateral,  anterior and posterior edges of the amygdala and additional points marking prominent features, such as gyral confluences and features of the gray-white boundaries.
+
+[[File:image010.png|400px]]
+
+Figure 5.  Pre- and post-op image coregistration. Electrode locations (circles) are identified using the artifact in the post-op image (right) and projected into the preop image (left) using 3D thin-plate spline warping. Control points for TPS warping (+s) are selected manually to match position with respect to local anatomy.  Control points outside the plane of view are not shown.
+
+=Image post-processing=
+
+Once all steps have been completed, the volumeview window will contain an outline of subcortical structures and a marker for electrode locations projected onto the preop. brain. At this point the figure window can be saved as an eps or pdf file and edited in a vector-graphics editor such as Illustrator. In the example here, I’ve traced the cortical surface and the gray/white boundary to create a line drawing of anatomy with the corresponding MR views in the background.
+
+[[File:image011.png||none|center|text-bottom|700px|||Finished line drawing. In this example none of the contacts lie within the amygdala. The main GUI window can be saved as an EPS file and imported into Illustrator or other vector graphics editor for further editing.]]
+
+Figure 6.  Finished line drawing. In this example none of the contacts lie within the amygdala. The main GUI window can be saved as an EPS file and imported into Illustrator or other vector graphics editor for further editing.
+
+=References=
+Mai JK, Paxinos G, Voss T (2008) Atlas of the Human Brain. Amsterdam: Academic Press.
+
+Patenaude, B. et al. (2011) A Bayesian model of shape and appearance for subcortical brain segmentation. Neuroimage 56 (3). p907.
+
+Zhang Y, Brady M, Smith S (2001) Segmentation of brain MR images through a hidden Markov random field model and the expectation-maximization algorithm. Medical Imaging, IEEE Transactions on 20:45-57.
