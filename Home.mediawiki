@@ -15,7 +15,7 @@ SubNuclear uses Matlab’s object oriented programming capabilities, implementin
 
 If no argument is given, you’ll be prompted to select a file. The main GUI window will appear with axial, coronal and sagittal views of the selected volumes.
 
-[[File:image002.png]]
+[[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image002.png]]
 
 Figure 1.  Volumeview GUI
 
