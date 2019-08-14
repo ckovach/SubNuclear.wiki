@@ -151,7 +151,7 @@ To manually edit the amygdala meshes, first create a copy of the mesh you want t
 
 3.     “Contract” has the same effect as “Expand” only in the opposite direction.
 
-[[File:image004.png]]
+[[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image004.png]]
 
 Figure 2.  Viewing and editing meshes
 
@@ -159,11 +159,11 @@ Figure 2.  Viewing and editing meshes
 
 After you're satisfied with the amygdala parcellation, atlas-derived meshes for amygdalae are loaded from the file,  mai_template_mni_aligned.mat, and subnuclei are loaded from maiwarp2mni.mat. The variables, newmeshR and newmeshL contain meshes for right and left amygdalae, respectively, as TriRep objects  (see matlab help for details on the TriRep class). The vertices in newmeshL and newmeshR are matched to those in the FSL template mesh for the amygdala (Fig. 3). TPS warping to the subject’s voxel space is accomplished using vertices in the manually corrected FSL mesh as matching control points. The resulting warping function is then applied to the vertices of meshes for each subnucleus in order to transform the subnuclei into the subject's image space. Adjusted meshes can then be imported into volumeview using  the “addmesh” method.
 
-[[File:image005.gif|300px]]
+[[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image005.gif|300px]]
 
 Figure 3. Alignment of atlas-derived and FSL template amygdalae. Alas-derived (solid) and template meshes (wire) after principle-axis alignment. Axes of the former were first rotated then scaled to match the latter.
 
-[[File:image007.gif|600px]]
+[[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image007.gif|600px]]
 
 Figure 4. TPS warping to template. Positioning of left amygdala subnuclei (solid) after linear alignment (left panel) and after warping into template space (right panel), using the vertices of the aligned outer amygdala mesh surfaces as control points. Color scale indicates structure label. Abbreviations follow Mai et al. 2008.
 
@@ -173,7 +173,7 @@ The previous steps brought meshes for the atlas-derived structures into the spac
 
 Selecting control points is a matter of adding points to the list of point objects visible in the volumeview windows for the pre-op and post-op images, making sure that they match as closely as possible in all planes. This may require some trial and error. It is also important that the ordering of the control points be kept the same between images. Points can be chosen within a given region of interest, such as temporal pole, or across the whole brain, as long as a sufficient number of points surround the structures you are trying to match.  For the amygdala, I take at least the 6 points near the dorsal, ventral, mesial, lateral,  anterior and posterior edges of the amygdala and additional points marking prominent features, such as gyral confluences and features of the gray-white boundaries.
 
-[[File:image010.png|400px]]
+[[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image010.png|400px]]
 
 Figure 5.  Pre- and post-op image coregistration. Electrode locations (circles) are identified using the artifact in the post-op image (right) and projected into the preop image (left) using 3D thin-plate spline warping. Control points for TPS warping (+s) are selected manually to match position with respect to local anatomy.  Control points outside the plane of view are not shown.
 
@@ -181,7 +181,7 @@ Figure 5.  Pre- and post-op image coregistration. Electrode locations (circles) 
 
 Once all steps have been completed, the volumeview window will contain an outline of subcortical structures and a marker for electrode locations projected onto the preop. brain. At this point the figure window can be saved as an eps or pdf file and edited in a vector-graphics editor such as Illustrator. In the example here, I’ve traced the cortical surface and the gray/white boundary to create a line drawing of anatomy with the corresponding MR views in the background.
 
-[[File:image011.png||none|center|text-bottom|700px|||Finished line drawing. In this example none of the contacts lie within the amygdala. The main GUI window can be saved as an EPS file and imported into Illustrator or other vector graphics editor for further editing.]]
+[[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image011.png||none|center|text-bottom|700px|||Finished line drawing. In this example none of the contacts lie within the amygdala. The main GUI window can be saved as an EPS file and imported into Illustrator or other vector graphics editor for further editing.]]
 
 Figure 6.  Finished line drawing. In this example none of the contacts lie within the amygdala. The main GUI window can be saved as an EPS file and imported into Illustrator or other vector graphics editor for further editing.
 
