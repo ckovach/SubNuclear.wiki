@@ -1,6 +1,6 @@
 [[https://github.com/ckovach/SubNuclear/blob/master/html/SubNuclear_howto_files/image003.png]]
 
-SubNuclear is a matlab toolbox designed for two uses. The first is to implement a semi-automated protocol for superimposing atlas-derived substructures on subcortical structures visible in MR's.  The second is to provide a simple and adaptable set of matlab tools for exploring medical images and localizing electrode positions based on imaging artifacts.  To those ends, the toolbox allows one to view multiple planes of image volumes and superimpose the outlines of 3D mesh objects, to select points within the volume, to edit meshes, to apply thin plate spline (TPS) warping in 3 dimensions using manually selected control points and to compare the same views across multiple images.  
+SubNuclear is a matlab toolbox designed for two purposes. The first is to implement a semi-automated protocol for superimposing atlas-derived substructures on subcortical structures visible in MR's.  The second is to provide a simple and adaptable set of matlab tools for exploring medical images and localizing electrode positions based on imaging artifacts.  To those ends, the toolbox allows one to view multiple planes of image volumes and superimpose the outlines of 3D mesh objects, to select points within the volume, to edit meshes, to apply thin plate spline (TPS) warping in 3 dimensions using manually selected control points and to compare the same views across multiple images.  
 
 =Overview of anatomical coregisteration=
 
