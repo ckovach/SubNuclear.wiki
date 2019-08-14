@@ -156,6 +156,7 @@ To manually edit the amygdala meshes, first create a copy of the mesh you want t
 Figure 2.  Viewing and editing meshes
 
 ==Atlas Coregistration for Amygdala==
+'''''Note - I no longer use this approach to amygdala coregistration. I recommend the approach developed by Tyszka and Pauli (2016) and toolbox available here: https://github.com/jmtyszka/citatlaskit.'''''
 
 After you're satisfied with the amygdala parcellation, atlas-derived meshes for amygdalae are loaded from the file,  mai_template_mni_aligned.mat, and subnuclei are loaded from maiwarp2mni.mat. The variables, newmeshR and newmeshL contain meshes for right and left amygdalae, respectively, as TriRep objects  (see matlab help for details on the TriRep class). The vertices in newmeshL and newmeshR are matched to those in the FSL template mesh for the amygdala (Fig. 3). TPS warping to the subject’s voxel space is accomplished using vertices in the manually corrected FSL mesh as matching control points. The resulting warping function is then applied to the vertices of meshes for each subnucleus in order to transform the subnuclei into the subject's image space. Adjusted meshes can then be imported into volumeview using  the “addmesh” method.
 
